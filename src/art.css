@@ -1,0 +1,37 @@
+.illustration { height: 126px; position: relative; overflow: hidden; isolation: isolate; background-color: var(--paper) }
+.art-cards { --paper:#cce4de; --ink:#578c80 }
+.art-slots { --paper:#f0dac4; --ink:#b78d60 }
+.art-fish { --paper:#cee1ee; --ink:#6b95ae }
+.art-wheel { --paper:#e2dbed; --ink:#9584aa }
+.art-patti { --paper:#dce4ef; --ink:#8093b4 }
+.art-football { --paper:#dce8c9; --ink:#8fa46c }
+.art-grid { position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(var(--ink) .8px, transparent .9px),linear-gradient(120deg,#ffffff57,transparent 57%,#ffffff2a); background-size: 12px 12px,100% 100%; opacity: .52; mask-image: linear-gradient(107deg,black,transparent 42%,#0005 65%,black) }
+.illustration::before,.illustration::after { content:''; position:absolute; width: 115px; height: 115px; border: 1px solid var(--ink); opacity: .16; transform: rotate(35deg); border-radius: 20px; pointer-events: none; z-index: -1 }
+.illustration::before { left: -69px; bottom:-66px }.illustration::after { right: -69px; top:-75px }
+.art-piece { position: absolute; width: 150px; height: 108px; top: 50%; left: 50%; transform: translate(-50%,-50%) }
+.art-piece::before { content: ''; position: absolute; border-radius: 50%; background: #2741382e; filter: blur(4px); width: 86px; height: 11px; left: 35px; bottom: 6px; transform: rotate(-6deg); z-index:-1 }
+.hand { position: absolute; inset: 0 }
+.playing-card { position:absolute; width:52px; height:72px; border:1.5px solid #516e67; border-radius: 6px; background: linear-gradient(140deg,#fffefa,#e7eee6); box-shadow: 2px 3px 0 #627f7280; color:#203e39; left: 33px; top:17px; transform: rotate(-18deg); line-height: 1 }
+.playing-card b { position:absolute; left:6px; top:5px; font: bold 17px/1 Georgia,serif }.playing-card i { position:absolute; inset:0; display:grid; place-items:center; padding-top:8px; font: 33px/1 Georgia,serif }
+.playing-card.red { color:#be4f44 }.playing-card + .playing-card { left:71px; top:20px; transform:rotate(13deg) }
+.trio .playing-card { width:46px; height:66px; top:20px; left:24px; transform:rotate(-20deg) }.trio .playing-card:nth-child(2) { left:50px; top:15px; transform:rotate(-4deg) }.trio .playing-card:nth-child(3) { left:78px; top:19px; transform:rotate(15deg) }
+.slot-machine { position:absolute; left:21px; top:23px; width:104px; height:66px; border-radius:12px 12px 10px 10px; background:linear-gradient(#ffa868,#d97338); border:2px solid #915535; transform:rotate(-7deg); box-shadow: 3px 4px 0 #ae6f43 }
+.slot-machine::before { content:''; position:absolute; left:100%; top:16px; width:9px; height:24px; border:3px solid #895d49; border-top:0; border-left:0; border-radius:0 0 6px 0 }.slot-machine::after { content:''; position:absolute; left:calc(100% + 5px); top:9px; width:10px; height:10px; background:#ca5e40; border:1px solid #8e5436; border-radius:50% }
+.slot-top { position:absolute; width:46px; height:7px; left:26px; top:-8px; border-radius:5px 5px 0 0; border:1px solid #9e693e; background:#e89a56 }
+.reels { display:flex; position:absolute; inset:8px 8px 12px; padding:2px; background:#754d37; border-radius:5px; gap:2px }
+.reels b { flex:1; display:grid; place-items:center; color:#b74836; border-radius:3px; background:linear-gradient(#e7d7b9,#fff7df 45%,#e9d8b7); font:italic 800 28px/1 Georgia,serif }
+.slot-base { width:30px; height:3px; border-radius:6px; background:#945934; position:absolute; bottom:4px; left:35px }
+.fish-shape { position:absolute; inset:0; transform:rotate(-12deg) }
+.fish-shape .body { position:absolute; left:46px; top:28px; width:80px; height:48px; background:linear-gradient(172deg,#70c7d0,#449ab4 62%,#33778e); border:1.5px solid #387c91; border-radius:61% 55% 48% 49%; box-shadow:inset 0 -6px 0 #d6eff138 }
+.fish-shape .tail { position:absolute; top:34px; left:23px; width:34px; height:39px; background:linear-gradient(125deg,#5ba8b9,#357b95); clip-path:polygon(0 0,100% 46%,93% 58%,0 100%,12% 52%) }
+.fish-shape .fin { position:absolute; top:17px; left:66px; width:34px; height:21px; background:#3989a0; clip-path:polygon(0 100%,20% 18%,45% 30%,56% 0,100% 100%) }
+.fish-shape .eye { position:absolute; left:102px; top:38px; background:#173d4c; width:8px; height:8px; border-radius:50%; box-shadow: 0 0 0 3px #e0f3ef }
+.fish-shape .gill { position:absolute; left:86px; top:36px; width:10px; height:25px; border-left:2px solid #397b8d; border-radius:50% }
+.bubble { position:absolute; border:1.5px solid #5799ad; border-radius:50%; background:#ffffff49 }.b1 { width:7px; height:7px; top:29px; right:15px }.b2 { width:10px; height:10px; top:17px; right:6px }
+.wheel { position:absolute; left:33px; top:12px; width:84px; height:82px; transform:rotate(-15deg) scaleY(.9); border:5px solid #7b6553; border-radius:50%; box-shadow: 2px 5px #625246, inset 0 0 0 2px #ecd4aa; background:repeating-conic-gradient(#415354 0 15deg,#d07769 15deg 30deg); display:grid; place-items:center }
+.wheel i { width:45px; height:45px; border:3px solid #dfc8a2; border-radius:50%; background:radial-gradient(circle,#eee2bd 9%,#bca777 12% 19%,#8e776a 20% 55%,#b39a81 58%); box-shadow:0 0 0 1px #8f7661 }
+.pointer { position:absolute; left:91px; top:13px; width:9px; height:9px; border-radius:50%; background:#fffbed; box-shadow:0 1px 2px #635b4b }
+.ball { width:71px; height:71px; border-radius:50%; position:absolute; left:41px; top:16px; overflow:hidden; transform:rotate(-13deg); border:1.5px solid #596d5c; background:radial-gradient(circle at 33% 23%,#fffdf2 10%,#e8edda 55%,#b9c9b2 87%); box-shadow:2px 4px 0 #7e947765 }
+.ball i { position:absolute; width:26px; height:25px; background:#38584c; clip-path:polygon(50% 0,100% 35%,80% 100%,20% 100%,0 35%); left:23px; top:22px }
+.ball i:nth-child(2) { left:-10px; top:9px; transform:rotate(-25deg) }.ball i:nth-child(3) { left:53px; top:-4px }.ball i:nth-child(4) { left:45px; top:57px; transform:rotate(28deg) }
+.pitch-line { position:absolute; bottom:8px; left:0; width:153px; height:40px; border:2px solid #fbfff1a6; transform:skew(-44deg) rotate(-9deg); z-index:-2 }

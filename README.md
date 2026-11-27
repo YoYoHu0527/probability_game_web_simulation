@@ -1,2 +1,21 @@
-# probability_game_web_simulation
-概率游戏网页模拟
+# 概率游戏网页模拟
+
+用 TypeScript 和 Vite 搭建的概率模拟工作台。首页支持按分类和名称筛选游戏，收藏保存在当前浏览器。点击卡片可打开该游戏的独立页面。
+
+## 本地运行
+
+使用支持 Vite 8 的 Node.js（20.19+ 或 22.12+），执行 `npm ci` 安装依赖，执行 `npm run dev` 启动开发服务。
+
+执行 `npm run build` 完成类型检查并生成 `dist/`。执行 `npm run preview` 预览构建产物。发布时将 `dist/` 部署为静态站点。游戏页使用哈希路由，支持部署在子目录。
+
+## 接入游戏
+
+在 `src/games/registry.ts` 添加唯一编号、名称、分类、简介、封面样式和规则来源。首页统计和独立路由 `#/games/<id>` 自动生成。仅登记资料时，游戏显示为“待接入”。
+
+模拟功能放入 `src/games/<id>/`，通过注册项的 `load` 延迟加载。模块导出 `mount(container)`，可返回清理函数，在离开页面时停止计算或关闭 Worker。模块完成并通过该游戏的规则验证后，再登记加载入口。
+
+```ts
+load: () => import('./dragon-tiger/simulator')
+```
+
+目前先登记六款游戏。首页曲面是概率分布示意图，实际接入数由游戏注册表生成。
