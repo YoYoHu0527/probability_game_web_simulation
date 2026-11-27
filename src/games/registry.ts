@@ -24,12 +24,13 @@ export const games: readonly Game[] = [
 	{
 		id: 'dragon-tiger', name: '龙虎斗', category: 'card', art: 'cards',
 		description: '比较龙、虎两方的牌面点数，观察胜负与和局的分布。',
-		source: 'chatbar_game/tools/dragon_tiger_game.js'
+		source: 'chatbar_game/tools/dragon_tiger_game.js',
+		load: () => import('./dragon-tiger/simulator')
 	},
 	{
 		id: 'fruit-seven', name: '77 水果机', category: 'reels', art: 'slots',
 		description: '查看水果机的开奖结果，分析中奖频率与返还率。',
-		source: 'chatbar_game/tools/fruitSeven_game.js'
+		source: 'chatbar_game/tools/fruitSeven_game.js',
 	},
 	{
 		id: 'fishing', name: '捕鱼', category: 'arcade', art: 'fish',

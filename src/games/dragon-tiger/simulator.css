@@ -1,0 +1,33 @@
+.dt-sim { display: grid; gap: 16px; font-variant-numeric: tabular-nums }
+.dt-panel { padding: clamp(16px, 2.2vw, 26px); border: 1px solid var(--line); border-radius: 14px; background: #fff; min-width: 0 }
+.dt-panel h3 { font-size: 1.14rem; margin: 0 0 12px }
+.dt-note, .dt-message { font-size: .92rem; line-height: 1.65; color: var(--muted) }
+.dt-settings, .dt-inputs, .dt-actions { display: flex; align-items: end; flex-wrap: wrap; gap: 12px }
+.dt-settings { align-items: center }
+.dt-settings p { flex: 1 1 250px; margin: 0 16px 0 0 }
+.dt-label { display: grid; gap: 5px; font-size: .88rem; color: var(--muted) }
+.dt-label select, .dt-label input { font: inherit; min-height: 38px; min-width: 100px; max-width: 100%; border-radius: 6px; border: 1px solid #bccdc7; padding: 5px 9px; color: #1b2c32; background: white }
+.dt-label input { width: 130px }
+.dt-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px }
+.dt-hand { display: flex; justify-content: center; gap: 28px; padding: 16px 0; margin: 4px 0 12px; border-radius: 8px; background: #eaf3ef }
+.dt-hand span { display: grid; place-items: center; gap: 4px; font-size: .83rem; color: #445d54 }
+.dt-hand b { display: grid; place-items: center; width: 50px; height: 61px; color: #193e35; font: 600 1.55rem/1 Georgia,serif; border: 1px solid #b5cbc1; background: #fff; border-radius: 6px; box-shadow: 0 2px 0 #b5cbc1 }
+.dt-actions { margin-top: 13px; align-items: center }
+.dt-sim .action { min-height: 38px }
+.dt-sim button:disabled { opacity: .55; cursor: default }
+.dt-secondary { background: white; color: var(--teal); border-color: var(--line) }
+.dt-message { margin-top: 10px; overflow-wrap: anywhere }
+.dt-message strong { color: #1d3d33 }
+.dt-summary { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 15px 0 0 }
+.dt-summary dt { font-size: .83rem; color: var(--muted) }.dt-summary dd { margin: 4px 0 0; font-weight: 650 }
+.dt-scroll { overflow-x: auto }
+.dt-table { width: 100%; border-collapse: collapse; font-size: .94rem; white-space: nowrap }
+.dt-table th, .dt-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right }
+.dt-table th:first-child { text-align: left }.dt-table thead { color: var(--muted); background: #f2f6f4 }
+.dt-table + p, .dt-scroll + p { margin-top: 12px }
+@media(max-width: 760px) { .dt-columns { grid-template-columns: 1fr }.dt-table th,.dt-table td { padding: 9px 7px } }
+
+.dt-sim h4 { margin: 18px 0 5px; font-size: 1rem }
+.dt-sim h4 + .dt-summary { margin-top: 6px }
+.dt-tuning .dt-inputs { margin-top: 16px }
+.dt-tuning .dt-invalid { color: #9b382a }
