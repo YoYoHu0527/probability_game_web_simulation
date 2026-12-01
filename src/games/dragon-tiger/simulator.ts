@@ -1,4 +1,6 @@
 import './simulator.css'
+import { BalanceHistory } from './history'
+import { mountTrends } from './trends'
 import { multiplier, names, outcomes, playRound, probability,
   type BatchRequest, type BatchStats, type Bet, type Outcome } from './rules'
 
@@ -52,6 +54,8 @@ export function mount(container: HTMLElement) {
             <option value="10000">1 万局</option><option value="100000" selected>10 万局</option><option value="1000000">100 万局</option>
           </select></label>
           <label class="dt-label">随机种子<input name="seed" type="number" min="0" max="4294967295" step="1" value="2026" required></label>
+          <label class="dt-label">玩家起始余额<input type="number" name="player-start" min="0" max="1000000000000" step="1" value="100000" required></label>
+          <label class="dt-label">系统起始余额<input type="number" name="system-start" min="0" max="1000000000000" step="1" value="1000000" required></label>
         </div><div class="dt-actions"><button class="action" data-run>运行批量模拟</button>
           <button class="action dt-secondary" type="button" data-stop disabled>停止</button>
         </div></form>
@@ -60,12 +64,14 @@ export function mount(container: HTMLElement) {
           <div><dt>总投注</dt><dd data-field-staked>—</dd></div><div><dt>总派彩</dt><dd data-field-paid>—</dd></div>
           <div><dt>实测全场 RTP</dt><dd data-field-rtp>—</dd></div>
         </dl>
-        <h4>所选单项统计</h4><dl class="dt-summary">
+        <h4>单项对照（全程下注）</h4><dl class="dt-summary">
           <div><dt>总投注</dt><dd data-staked>—</dd></div><div><dt>总派彩</dt><dd data-paid>—</dd></div>
           <div><dt>实测返还率</dt><dd data-rtp>—</dd></div><div><dt>重抽局数</dt><dd data-redraws>—</dd></div>
         </dl>
       </section>
     </div>
+    <section class="dt-panel" data-trends></section>
+    <p class="dt-note">样本玩家单独试算，使用同一批开奖结果，余额不足时停投。系统按设定的全场投注与派彩逐局记账。系统负余额表示资金缺口。</p>
     <section class="dt-panel"><h3>开奖结果分布</h3>
       <div class="dt-scroll"><table class="dt-table" aria-label="当前规则理论概率与本批实测结果">
         <thead><tr><th scope="col">结果</th><th scope="col">含本金倍数</th><th scope="col">理论概率</th>
@@ -91,6 +97,9 @@ export function mount(container: HTMLElement) {
   const deal = get<HTMLButtonElement>('[data-deal]')
   let scenario: Scenario | null = null
   let worker: Worker | undefined
+  const trends = mountTrends(get('[data-trends]'))
+  const playerStart = get<HTMLInputElement>('[name=player-start]')
+  const systemStart = get<HTMLInputElement>('[name=system-start]')
 
   deal.onclick = () => {
     if (!scenario) return
@@ -136,6 +145,7 @@ export function mount(container: HTMLElement) {
     const result = calibrate(stakes, target.disabled ? null : target.valueAsNumber / 100)
     scenario = result.ok ? result : null
     endRun()
+    trends.set(null)
     deal.disabled = !scenario
     const allocation = get('[data-allocation]')
     allocation.textContent = ''
@@ -164,11 +174,14 @@ export function mount(container: HTMLElement) {
   for (const input of [target, ...fieldInputs]) input.oninput = updateRules
   updateRules()
 
-  get<HTMLFormElement>('[data-batch]').onsubmit = event => {
+  const batchForm = get<HTMLFormElement>('[data-batch]')
+  batchForm.onsubmit = event => {
     event.preventDefault()
-    if (worker || !scenario || !seed.reportValidity()) return
+    if (worker || !scenario || !batchForm.reportValidity()) return
     const field = scenario
     const request: BatchRequest = { ...readBet(), redrawChance: field.redraw, rounds: Number(rounds.value), seed: seed.valueAsNumber }
+    const history = new BalanceHistory(request, field, playerStart.valueAsNumber, systemStart.valueAsNumber)
+    trends.set(history)
     const label = `押${names[request.outcome]} ${integer.format(request.stake)} · 种子 ${request.seed}`
     let completed = 0
     const statusText = (state: string) => `${state} · ${integer.format(completed)} / ${integer.format(request.rounds)} 局 · ${label}`
@@ -184,8 +197,10 @@ export function mount(container: HTMLElement) {
       run.disabled = true
       stop.disabled = false
       report.textContent = statusText('运行中')
-      active.onmessage = ({ data }: MessageEvent<BatchStats>) => {
+      active.onmessage = ({ data }: MessageEvent<BatchStats & { winners: Uint8Array }>) => {
         if (worker !== active) return
+        history.append(data.winners)
+        trends.refresh()
         completed = data.completed
         showStats(data, request, field)
         const done = completed === request.rounds
@@ -197,5 +212,5 @@ export function mount(container: HTMLElement) {
       active.postMessage(request)
     } catch { fail() }
   }
-  return endRun
+  return () => { endRun(); trends.dispose() }
 }
