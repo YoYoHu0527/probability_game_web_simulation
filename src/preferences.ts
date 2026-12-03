@@ -13,7 +13,7 @@ export function readPreferences(scope: string): PreferenceValues {
   return {}
 }
 
-export function savePreferences(scope: string, changes: Record<string, string>) {
+export function savePreferences(scope: string, changes: Record<string, string | undefined>) {
   try {
     localStorage.setItem(storageKey(scope), JSON.stringify({ ...readPreferences(scope), ...changes }))
   } catch { /* Controls still work when the browser blocks storage. */ }

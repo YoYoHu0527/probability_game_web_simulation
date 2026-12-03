@@ -1,4 +1,4 @@
-import{a as e}from"./index-KIVfNXIB.js";function t(e,t,n,r=``){e.innerHTML=`<div class="dt-sim sim-layout ${r}">
+import{o as e}from"./index-DKyAUtLM.js";function t(e,t,n,r=``){e.innerHTML=`<div class="dt-sim sim-layout ${r}">
     <aside class="sim-settings" aria-label="模拟设置">
       <h3 class="sim-settings-heading">模拟设置</h3>
       <button type="button" class="sim-settings-toggle" aria-expanded="false" aria-controls="sim-settings-body">模拟设置</button>

@@ -1,0 +1,77 @@
+import{a as e,c as t,d as n,f as r,i,l as a,o,p as s,r as c,s as l,t as u,u as d}from"./simulator-CoVxMI38.js";import{a as f,c as p,l as m,o as h,r as g,s as _,t as v,u as y}from"./index-DKyAUtLM.js";var b=[1,2,3],x={1:`龙`,2:`和`,3:`虎`},S={1:2,2:45,3:2},C=.9,w=1e8,T={mode:`target`,targetRtpPercent:95,fieldStakes:{1:4500,2:1e3,3:4500},outcome:1,stakeOptions:[100,500,1e3,5e3],roundOptions:[1e4,1e5,1e6],rounds:1e5,seed:2026,playerBalance:1e5,systemBalance:1e6},E=1/13;function D(e){let t=E*(1-e+e*E),n=(1-t)/2;return{1:n,2:t,3:n}}var O=D(C);function k(e,t,n=C){let r=1+Math.floor(t()*13),i=1+Math.floor(t()*13),a=r===i&&t()<n,o=a?1+Math.floor(t()*13):r,s=a?1+Math.floor(t()*13):i,c=1+Math.floor(t()*2),l=1+Math.floor(t()*2),u=o>s?1:o<s?3:2;return{initialDragon:r,initialTiger:i,redrawn:a,dragon:o,tiger:s,dragonSuit:c,tigerSuit:l,winner:u,payout:u===e.outcome?Math.round(e.stake*S[u]):0}}var A=class{bet;field;winners;player;average;system;completed=0;played=0;maxDrawdown=0;longestWin=0;longestLoss=0;wins=0;minimum;peak;streak=0;constructor(e,t,n,r){this.bet=e,this.field=t,this.winners=new Uint8Array(e.rounds+1),this.player=new Float64Array(e.rounds+1),this.system=new Float64Array(e.rounds+1),this.average=new Float64Array(e.rounds+1),this.player[0]=this.average[0]=this.peak=this.minimum=n,this.system[0]=r}append(e){for(let t of e){let e=t,n=++this.completed;this.winners[n]=e,this.system[n]=this.system[n-1]+this.field.total-this.field.stakes[e]*S[e];let r=this.player[n-1];if(r>=this.bet.stake){this.played++;let t=this.bet.outcome===e,n=t?Math.round(this.bet.stake*S[e]):0;r+=n-this.bet.stake,t&&this.wins++,this.minimum=Math.min(this.minimum,r),this.peak=Math.max(this.peak,r),this.maxDrawdown=Math.max(this.maxDrawdown,this.peak-r),this.streak=t?Math.max(0,this.streak)+1:Math.min(0,this.streak)-1,this.longestWin=Math.max(this.longestWin,this.streak),this.longestLoss=Math.max(this.longestLoss,-this.streak)}this.player[n]=r,this.average[n]=n<=this.played?l(this.player,n,this.average[n-1]):this.average[n-1]}}fieldRtp(e){if(e===0)return NaN;let t=e*this.field.total;return(t+this.system[0]-this.system[e])/t}},j=e=>e.toLocaleString(`zh-CN`),M=e=>(e*100).toFixed(2)+`%`,N=[{key:`player`,name:`玩家余额`,unit:`金币`,reference:`目标余额参考线（单项 RTP）`},{key:`system`,name:`系统余额`,unit:`金币`,reference:`全场理论余额`},{key:`rtp`,name:`全场累计 RTP`,unit:`%`,reference:`全场理论 RTP`}];function P(e){e.innerHTML=`<div class="dt-trend-head"><h3>资金走势</h3>
+      <label class="dt-label">观察范围<select name="trend-window">
+        <option value="first">前 200 局</option><option value="recent">最近 1,000 局</option><option value="all">全程</option>
+      </select></label></div>
+    <p class="dt-note" data-session role="status">运行批量模拟后，可按局查看余额与返还率。</p>
+    <div class="dt-trend-grid" hidden>${N.map(e=>`<figure class="dt-chart stat-${e.key}">
+      <figcaption><strong>${e.name}</strong><small>${e.unit}</small></figcaption>
+      ${e.key===`player`?n:``}
+      <div class="dt-legend"><span>${e.name}</span>${e.key===`player`?`<span class="dt-mean">近 100 注均值</span>`:``}<span>${e.reference}</span></div>
+      <div class="dt-plot"><canvas tabindex="0" role="img" aria-label="${e.name}曲线，左右方向键查看逐局数值"></canvas><span class="dt-cursor" aria-hidden="true" hidden></span></div>
+      <p class="dt-readout"></p></figure>`).join(``)}</div>
+    <dl class="dt-summary balance-cards" data-player-stats hidden></dl>
+    <p class="dt-message" data-sequences></p><p class="dt-note" data-player-reference hidden>玩家图的参考线按实际累计投注额和该项理论返还率推算，可能低于零。实测余额不足一注时，玩家停投。</p>`;let i=e.querySelector(`.dt-trend-grid`),s=i.querySelector(`[data-wager-warning]`),c=e.querySelector(`select`),l=e.querySelector(`[data-session]`),u=e.querySelector(`[data-player-stats]`),f=e.querySelector(`[data-sequences]`),m=e.querySelector(`[data-player-reference]`),g=Array.from(i.querySelectorAll(`figure`),e=>r(e.querySelector(`canvas`),e.querySelector(`.dt-readout`))),v=null,b;function C(){if(b=void 0,m.hidden=!v,u.hidden=!v,!v){i.hidden=!0,l.textContent=`运行批量模拟后，可按局查看余额与返还率。`,f.textContent=``,g.forEach(e=>e.show(null));return}let e=v;i.hidden=!1;let n=c.value===`recent`?Math.max(0,e.completed-1e3):0,r=c.value===`first`?Math.min(200,e.completed):e.completed,C=e.field.distribution[e.bet.outcome]*S[e.bet.outcome],w=[{valueLabel:`玩家余额`,xLabel:`全场累计开奖局数`,yLabel:`余额 / 金币`,betDetails:t=>{let n=e.winners[t];if(t>e.played)return[`开奖 `+x[n],`余额不足，本局停投`];let r=e.player[t]-e.player[t-1];return[`押`+x[e.bet.outcome]+` `+h(e.bet.stake)+` · 开奖 `+x[n],`派彩 `+h(e.bet.stake+r)+` · 本注净收益 `+y(r),`押中概率 `+M(e.field.distribution[e.bet.outcome])+` · 含本金 `+S[e.bet.outcome]+` 倍`]},value:t=>e.player[t],average:t=>e.average[t],referenceLabel:N[0].reference,detail:t=>t===0?`起始余额`:t>e.played?`余额不足，已停投`:`当局净收益 `+y(e.player[t]-e.player[t-1]),reference:t=>e.player[0]+Math.min(t,e.played)*e.bet.stake*(C-1),format:h,formatTick:_},{valueLabel:`系统余额`,xLabel:`全场累计开奖局数`,yLabel:`余额 / 金币`,value:t=>e.system[t],referenceLabel:N[1].reference,reference:t=>e.system[0]+t*e.field.total*(1-e.field.expected),format:h,formatTick:_},{valueLabel:`实测 RTP`,xLabel:`全场累计开奖局数`,yLabel:`累计 RTP / %`,value:t=>e.fieldRtp(t),referenceLabel:N[2].reference,reference:()=>e.field.expected,format:M}];g.forEach((t,i)=>t.show({history:e,from:n,to:r,series:w[i]}));let T=Math.max(0,e.bet.stake-e.player[e.completed]);d(s,e.bet.stake,T,`金币`);let E=T>0?`，余额不足以下一注，已停投`:``;l.textContent=`当前显示第 ${j(n)}～${j(r)} 局。全场已开奖 ${j(e.completed)} 局，种子 ${e.bet.seed}。样本玩家每局押${x[e.bet.outcome]} ${h(e.bet.stake)}，已投 ${j(e.played)} 局${E}。`;let D=e.player[e.completed]-e.player[0],O=e.played*e.bet.stake,k=[[`样本玩家余额`,p(e.player[e.completed]),T?`caution`:`player`,`起始 `+h(e.player[0])],[`已投注次数`,j(e.played),`neutral`,`命中 `+j(e.wins)+` 次`],[`玩家净收益`,y(D),a(D),`余额变化 `+t(D,e.player[0])],[`玩家实际 RTP`,t(O+D,O),O?`rtp`:`neutral`,`派彩 `+h(O+D)+` / 投注 `+h(O)],[`玩家最大回撤`,p(e.maxDrawdown),e.maxDrawdown?`caution`:`neutral`,`最低 `+h(e.minimum)+` / 最高 `+h(e.peak)],[`系统余额`,p(e.system[e.completed]),`system`,`净变动 `+y(e.system[e.completed]-e.system[0])]];u.innerHTML=o(k),f.textContent=`样本玩家最长连赢 ${e.longestWin} 局 · 最长连输 ${e.longestLoss} 局。`}function w(){b===void 0&&(b=requestAnimationFrame(C))}return c.onchange=w,{set(e){v=e,w()},refresh:w,dispose(){b!==void 0&&cancelAnimationFrame(b),v=null,g.forEach(e=>e.dispose())}}}function F(e,t){return b.reduce((n,r)=>n+t[r]*e[r]*S[r],0)}function I(e,t){let n=e[1]+e[2]+e[3];if(b.some(t=>!Number.isSafeInteger(e[t])||e[t]<0||e[t]>1e8)||n===0)return{ok:!1,reason:`stakes`};if(t!==null&&(!Number.isFinite(t)||t<0))return{ok:!1,reason:`target`};let r=F(e,D(0))/n,i=F(e,D(1))/n,a=Math.min(r,i),o=Math.max(r,i),s=1e-12;if(t!==null&&(t<a-s||t>o+s))return{ok:!1,reason:`range`,min:a,max:o};let c=C;t!==null&&o-a>s&&(c=Math.max(0,Math.min(1,(t-r)/(i-r))));let l=D(c),u=F(e,l)/n;return{ok:!0,stakes:e,total:n,redraw:c,distribution:l,expected:u,min:a,max:o}}var L=new Intl.NumberFormat(`zh-CN`),R=new Intl.NumberFormat(`zh-CN`,{style:`percent`,minimumFractionDigits:4,maximumFractionDigits:4}),z={1:`A`,11:`J`,12:`Q`,13:`K`},B=e=>z[e]??String(e);function V(e){return b.map(t=>`<tr>
+    <th scope="row">${x[t]}</th>
+    <td>${S[t]}×</td><td>${e?R.format(e.distribution[t]):`—`}</td>
+    <td>${e?R.format(e.distribution[t]*S[t]):`—`}</td>
+    <td data-count="${t}">—</td><td data-rate="${t}">—</td>
+  </tr>`).join(``)}function H(t,n){s(t,`
+    <section>
+      <h4>批量模拟</h4>
+      <form data-batch><div class="dt-inputs">
+          <label class="dt-label">模拟局数<select name="rounds">
+            ${T.roundOptions.map(e=>`<option value="${e}"${e===T.rounds?` selected`:``}>${e%1e4==0?e/1e4+` 万`:L.format(e)}局</option>`).join(``)}
+          </select></label>
+          ${c(`round`)}
+          ${e}<label class="dt-label">本次种子<input data-no-stepper name="seed" type="number" min="0" max="4294967295" step="1" value="${T.seed}" required></label>
+          <label class="dt-label">玩家起始余额<input data-money inputmode="numeric" type="text" name="player-start" min="0" max="1000000000000" step="1" value="${T.playerBalance}" required></label>
+          <label class="dt-label">系统起始余额<input data-money inputmode="numeric" type="text" name="system-start" min="0" max="1000000000000" step="1" value="${T.systemBalance}" required></label>
+        </div><div class="dt-actions"><button class="action" data-run>运行批量模拟</button>
+          <button class="action dt-secondary" type="button" data-stop disabled>停止</button>
+        </div></form>
+        <p class="dt-message" data-status role="status">相同种子和设置可复现同一批结果。</p>
+      <p class="dt-note">速度可随时调整。开奖与投注参数在开始下一批时生效。</p></section>
+    <section>
+      <h4>单项投注</h4>
+      <p class="dt-note">龙、虎各自从 1 至 13 等概率抽取一个点数。首抽同点时按当前重抽率重抽双方各一张，最多一次。</p>
+      <div class="dt-inputs"><label class="dt-label">单项模拟投注<select name="outcome">
+        ${b.map(e=>`<option value="${e}"${e===T.outcome?` selected`:``}>${x[e]} · ${S[e]} 倍</option>`).join(``)}
+      </select></label>
+      <label class="dt-label">单项每局金币<select name="stake">
+        ${T.stakeOptions.map(e=>`<option value="${e}">${h(e)}</option>`).join(``)}
+      </select></label></div></section>
+    <section class="dt-tuning"><h4>全场 RTP 调控</h4>
+      <div class="dt-inputs">
+        <label class="dt-label">开奖规则<select name="mode"><option value="target"${T.mode===`target`?` selected`:``}>按目标 RTP 调概率</option><option value="server"${T.mode===`server`?` selected`:``}>固定重抽率</option></select></label>
+        <label class="dt-label">目标全场 RTP（%）<input name="target" type="number" value="${T.targetRtpPercent}" min="0" step="any" required></label>
+        ${b.map(e=>`<label class="dt-label">${x[e]} · 全场每局投注额<input data-money name="field-${e}" inputmode="numeric" type="text" min="0" max="${w}" step="1" required value="${T.fieldStakes[e]}"></label>`).join(``)}
+      </div>
+      <div class="dt-actions"><button type="button" class="action dt-secondary" data-reset-settings>恢复全部默认参数</button></div>
+      <p class="dt-message" data-allocation></p>
+      <p class="dt-message" data-calibration role="status"></p>
+    </section>
+    <section>
+      <h4>单局发牌</h4>
+        <div class="dt-hand"><span>龙<b data-dragon>—</b></span><span>虎<b data-tiger>—</b></span></div>
+        <button type="button" class="action" data-deal>模拟一局</button>
+        <p class="dt-message" data-round role="status">发牌后查看首抽、重抽和本局派彩。</p>
+      </section>`,`
+    <section class="dt-panel" data-trends></section>
+    <p class="dt-note">样本玩家单独试算，使用同一批开奖结果，余额不足时停投。系统按设定的全场投注与派彩逐局记账。系统负余额表示资金缺口。</p>
+    <section class="dt-panel"><h3>批量统计</h3>
+      <h4>全场统计</h4><dl class="dt-summary">
+          <div><dt>总投注</dt><dd data-field-staked>—</dd></div><div><dt>总派彩</dt><dd data-field-paid>—</dd></div>
+          <div><dt>实测全场 RTP</dt><dd class="stat-rtp stat-value" data-field-rtp>—</dd></div>
+        </dl>
+        <h4>单项对照（全程下注）</h4><dl class="dt-summary">
+          <div><dt>总投注</dt><dd data-staked>—</dd></div><div><dt>总派彩</dt><dd data-paid>—</dd></div>
+          <div><dt>实测返还率</dt><dd class="stat-rtp stat-value" data-rtp>—</dd></div><div><dt>重抽局数</dt><dd data-redraws>—</dd></div>
+        </dl></section>
+    <section class="dt-panel"><h3>开奖结果分布</h3>
+      <div class="dt-scroll"><table class="dt-table" aria-label="理论概率与本批实测结果">
+        <thead><tr><th scope="col">结果</th><th scope="col">含本金倍数</th><th scope="col">理论概率</th>
+        <th scope="col">押该项理论返还率</th><th scope="col">本批次数</th><th scope="col">实测占比</th></tr></thead>
+        <tbody>${V(null)}</tbody>
+      </table></div>
+      <p class="dt-note">押中才派彩。返还率 = 总派彩 ÷ 总投注。每局按设定的三项金额同时计算全场派彩，所选单项另行统计。</p>
+    </section>`);let r=e=>t.querySelector(e),a=r(`[name=outcome]`),o=r(`[name=stake]`),l=r(`[name=rounds]`),d=r(`[name=speed]`),p=r(`[name=seed]`),_=r(`[data-run]`),y=r(`[data-stop]`),C=r(`[data-status]`),E=()=>({outcome:Number(a.value),stake:Number(o.value)}),D=r(`[name=mode]`),j=r(`[name=target]`),M=b.map(e=>r(`[name=field-${e}]`)),N=r(`[data-deal]`),z=null,H=!1,U;d.onchange=()=>U?.postMessage({speed:Number(d.value)});let W=P(r(`[data-trends]`)),G=r(`[name=player-start]`),K=r(`[name=system-start]`),q,J;N.onclick=()=>{if(!z)return;let e=E();if(!p.reportValidity())return;let t=Q.next();t!==q&&(J=u(t),q=t);let n=k(e,J,z.redraw);r(`[data-dragon]`).textContent=B(n.dragon),r(`[data-tiger]`).textContent=B(n.tiger);let i=`首抽龙 ${B(n.initialDragon)}、虎 ${B(n.initialTiger)}`,a=`直接结算`;n.redrawn?a=`重抽为龙 ${B(n.dragon)}、虎 ${B(n.tiger)}`:n.initialDragon===n.initialTiger&&(a=`保留首抽同点`),r(`[data-round]`).textContent=`种子 ${t} · ${i}，${a}。结果为${x[n.winner]}。模拟押${x[e.outcome]} ${h(e.stake)}，派彩 ${h(n.payout)}，净收益 ${h(n.payout-e.stake)}。`};function Y(){U?.terminate(),U=void 0,_.disabled=!z,y.disabled=!0}function X(e,t,n){let i=e.completed*n.total,a=F(n.stakes,e.counts);r(`[data-field-staked]`).textContent=h(i),r(`[data-field-paid]`).textContent=h(a),r(`[data-field-rtp]`).textContent=i?R.format(a/i):`—`;let o=e.completed*t.stake;r(`[data-staked]`).textContent=h(o),r(`[data-paid]`).textContent=h(e.totalPayout),r(`[data-rtp]`).textContent=o?R.format(e.totalPayout/o):`—`,r(`[data-redraws]`).textContent=L.format(e.redrawn);for(let t of b)r(`[data-count="${t}"]`).textContent=L.format(e.counts[t]),r(`[data-rate="${t}"]`).textContent=e.completed?R.format(e.counts[t]/e.completed):`—`}function Z(){j.disabled=D.value===`server`;let e=M.map(m),n={1:e[0],2:e[1],3:e[2]},i=I(n,j.disabled?null:j.valueAsNumber/100);z=i.ok?i:null,_.disabled=!!U||!z,N.disabled=!z;let a=r(`[data-allocation]`);if(a.textContent=``,i.ok||i.reason!==`stakes`){let e=n[1]+n[2]+n[3];a.textContent=b.map(t=>`${x[t]}占 ${R.format(n[t]/e)}`).join(` · `)+`。按此分布，固定重抽率的全场理论 RTP 为 ${R.format(F(n,O)/e)}。`}let o=r(`[data-calibration]`);if(o.classList.toggle(`dt-invalid`,!i.ok),o.textContent=i.ok?`首抽同点重抽率 ${R.format(i.redraw)} · 全场理论 RTP ${R.format(i.expected)}。此投注分布可调范围为 ${R.format(i.min)} 至 ${R.format(i.max)}。`:i.reason===`range`?`目标超出当前投注分布的可调范围（${R.format(i.min)} 至 ${R.format(i.max)}）。请调整目标或投注额。`:i.reason===`stakes`?`每个投注额须为 0 至 ${h(w)} 的整数，且至少一项大于 0。`:`请输入大于或等于 0 的有效目标百分比。`,!H){r(`tbody`).innerHTML=V(z);for(let e of t.querySelectorAll(`dd`))e.textContent=`—`;C.textContent=`相同种子和设置可复现同一批结果。`}for(let e of t.querySelectorAll(`[data-dragon], [data-tiger]`))e.textContent=`—`;r(`[data-round]`).textContent=`发牌后查看首抽、重抽和本局派彩。`}let ee=v(t,n),Q=i(t),te=f(t);r(`[data-reset-settings]`).onclick=()=>{Y(),H=!1,W.set(null),g(t,n),Q.reset(),q=void 0,te(),Z()},D.onchange=Z;for(let e of[j,...M])e.oninput=Z;Z();let $=r(`[data-batch]`);return $.onsubmit=e=>{if(e.preventDefault(),U||!z||!$.reportValidity())return;let t=z,n={...E(),redrawChance:t.redraw,rounds:Number(l.value),seed:Q.next()},i=new A(n,t,m(G),m(K));H=!0,r(`tbody`).innerHTML=V(t),W.set(i);let a=`押${x[n.outcome]} ${h(n.stake)} · 种子 ${n.seed}`,o=0,s=e=>`${e} · ${L.format(o)} / ${L.format(n.rounds)} 局 · ${a}`,c=()=>{Y(),C.textContent=s(`运行失败，请重试`)};X({completed:0,counts:{1:0,2:0,3:0},redrawn:0,totalPayout:0},n,t);try{let e=new Worker(new URL(new URL(`batch.worker-DnDjzunX.js`,import.meta.url).href,``+import.meta.url),{type:`module`});U=e,_.disabled=!0,y.disabled=!1,C.textContent=s(`运行中`),e.onmessage=({data:r})=>{if(U!==e)return;i.append(r.winners),W.refresh(),o=r.completed,X(r,n,t);let a=o===n.rounds;C.textContent=s(a?`已完成`:`运行中`),a&&Y()},e.onerror=e.onmessageerror=()=>{U===e&&c()},y.onclick=()=>{Y(),C.textContent=s(`已停止`)},e.postMessage({request:n,speed:Number(d.value)})}catch{c()}},{dispose(){ee(),Y(),W.dispose()}}}export{H as mount};

@@ -1,9 +1,11 @@
-import { minimumBalanceMessage, type InstantRules, type Random, type Wallet } from '../instant/types'
+import { minimumBalanceMessage, type InstantRules, type Wallet } from '../instant/types'
 import { defaults, dinosaurs } from './config'
 
-function resolveShot(stake: number, dinosaur: typeof dinosaurs[number], probability: number, random: Random) {
-  const roll = Math.floor(random() * 0x100000000) / 0xffffffff * 100
-  const hit = roll <= probability
+export function hitPercent(rtpPercent: number, multiplier: number) {
+  return rtpPercent / multiplier
+}
+
+function resolveShot(stake: number, dinosaur: typeof dinosaurs[number], hit: boolean) {
   return { cost: stake, payout: hit ? stake * dinosaur.multiplier : 0, fee: 0,
     event: dinosaur.name + (hit ? ' · 命中' : ' · 未中') }
 }
@@ -20,7 +22,8 @@ export const fixedRules: InstantRules = {
     const error = checkAccount(wallet)
     if (error) return error
     const dinosaur = dinosaurs[target - 1]
-    return resolveShot(stake, dinosaur, dinosaur.probability, random)
+    const roll = Math.floor(random() * 0x100000000) / 0xffffffff * 100
+    return resolveShot(stake, dinosaur, roll <= dinosaur.probability)
   },
 }
 
@@ -29,6 +32,6 @@ export const rules: InstantRules = {
     const error = checkAccount(wallet)
     if (error) return error
     const dinosaur = dinosaurs[(target || 1 + Math.floor(random() * dinosaurs.length)) - 1]
-    return resolveShot(stake, dinosaur, dinosaur.probability * tuning.chance / 100, random)
+    return resolveShot(stake, dinosaur, random() * 100 < hitPercent(tuning.rtp, dinosaur.multiplier))
   },
 }

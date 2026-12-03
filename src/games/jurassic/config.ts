@@ -8,7 +8,7 @@ export const defaults = {
     gold: [100, 500, 1000, 5000, 10000, 50000],
   },
   target: 1, // 0 表示随机恐龙。
-  chancePercent: 100, // 相对于恐龙基础命中率。
+  targetRtpPercent: 95, // 网页试算的默认目标返奖率。
   minimumBalance: 100_000,
 }
 

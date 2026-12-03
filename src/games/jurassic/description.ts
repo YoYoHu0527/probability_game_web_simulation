@@ -19,7 +19,7 @@ export const description = {
 export const trialDescription: ServerRule = {
   ...description,
   bet: '从当前币种的档位中选择金额，可以指定恐龙，也可以每注等概率随机选择一只。',
-  draw: '本注命中率 = 目标恐龙的基础命中率 × 命中率系数 ÷ 100。系数默认 100，可从 0 调至 200。',
-  simulation: '系数调整从下一注开始生效。使用固定种子和相同操作可复现试算结果。',
-  tables: description.tables.map(table => ({ ...table, title: '各类恐龙的基础概率（调整系数前）' })),
+  draw: '每只恐龙的命中率（%）= 目标 RTP（%）÷ 派彩倍数。随机模式先等概率选择恐龙，再按该恐龙的命中率开奖。',
+  simulation: `默认目标 RTP 为 ${defaults.targetRtpPercent}%。在「目标恐龙」中查看各目标的命中率。确认新的 RTP 后，从下一注生效。`,
+  tables: [],
 }
