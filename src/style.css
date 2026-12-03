@@ -53,7 +53,10 @@ main { padding: 28px 0 54px }
 .search:focus-within { outline: 2px solid #3c9889; outline-offset: 1px }
 .search input { color: #263c3a; background: transparent; border: 0; outline: 0; height: 39px; width: 100%; min-width: 0; font-size: .88rem }
 .search input::placeholder { color: #6b7a79 }.search svg { width: 17px }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 19px }
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 16px 0 19px }
+.screen-filter { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--muted) }
+.screen-filter select { min-height: 34px; padding: 4px 8px; font: inherit; color: var(--teal); background: white; border: 1px solid #d8e2df; border-radius: 7px }
+.filters { display: flex; flex-wrap: wrap; gap: 8px }
 .filters button, .action { min-height: 34px; padding: 5px 15px; font-size: .88rem; border: 1px solid #d8e2df; background: #fff; border-radius: 7px; color: #4c605d }
 .filters button:hover, .action:hover { border-color: #85ada2 }
 .filters button[aria-pressed=true], .action { color: white; background: #126c60; border-color: #126c60 }
@@ -63,7 +66,7 @@ main { padding: 28px 0 54px }
 .card-link { display: block; height: 100%; border-radius: inherit }
 .card-link .illustration { border-radius: 12px 12px 0 0 }
 .card-body { padding: 16px 19px 18px }
-.card-meta { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: .8rem }
+.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; color: var(--muted); font-size: .8rem }
 .card-meta > span:first-child { color: #4d6460; font-weight: 600 }
 .card-meta > span + span::before { content: ''; background: #d1dcda; width: 1px; height: 11px; margin-right: 3px }
 .status { display: inline-flex; gap: 6px; align-items: center }
@@ -102,9 +105,26 @@ main { padding: 28px 0 54px }
   .hero-art { position: absolute; right: -28%; top: 0; width: 63%; height: 100%; opacity: .24; min-height: 0 }.hero-art figcaption { display: none }
   .metric { padding: 0 15px }.metric span { font-size: .75rem }.metric svg { display:none }
   .catalog-heading { align-items: flex-start; flex-direction: column; gap: 12px }.search { width: 100% }
-  .filters { gap: 6px; margin: 12px 0 15px }.filters button { padding: 5px 11px }
+  .filter-bar { margin: 12px 0 15px }.filters { gap: 6px }.filters button { padding: 5px 11px }
   .hero + .catalog { margin-top: 23px }.game-grid { gap: 12px }.card-body { padding: 12px }
   .detail { grid-template-columns: 1fr }.detail .illustration { min-height: 130px }.detail-copy { padding: 18px }
 }
 @media(max-width: 480px) { .game-grid { grid-template-columns: 1fr } }
 @media(prefers-reduced-motion: reduce) { * { transition: none !important } }
+
+.server-rules { padding: clamp(16px, 3vw, 28px); background: #fff; border: 1px solid var(--line); border-radius: 14px }
+.rule-steps { margin: 0 }
+.rule-steps > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 12px; padding: 9px 0; line-height: 1.7 }
+.rule-steps dt { color: var(--teal); font-weight: 600 }
+.rule-steps dd { margin: 0; overflow-wrap: anywhere }
+.server-rules details { border-top: 1px solid var(--line) }
+.server-rules summary { cursor: pointer; padding: 12px 0; font-weight: 600 }
+.server-rules details > :last-child:not(summary) { margin-bottom: 14px }
+.server-rules ul { padding-left: 1.5rem; overflow-wrap: anywhere }
+.rule-table-scroll { overflow: auto; max-height: 23rem }
+.rule-table-scroll table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums }
+.rule-table-scroll th, .rule-table-scroll td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); white-space: nowrap }
+.rule-table-scroll thead th { position: sticky; top: 0; background: #eaf2ef }
+@media (max-width: 600px) {
+  .rule-steps > div { grid-template-columns: 1fr; gap: 2px }
+}

@@ -1,7 +1,8 @@
+import { maxStake } from './config'
 import { multiplier, outcomes, probabilities, redrawChance, type Outcome } from './rules'
 
 export type Stakes = Record<Outcome, number>
-export const maxStake = 100_000_000
+export { maxStake } from './config'
 
 // With fixed stakes per round, this is the payout across all three betting areas.
 export function fieldPayout(stakes: Stakes, hits: Record<Outcome, number>) {

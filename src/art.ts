@@ -2,6 +2,9 @@ import type { Game } from './games/registry'
 
 // Decorative miniature game pieces. The accessible name is supplied by the card heading.
 export function art(kind: Game['art']) {
+  if (typeof kind === 'object') {
+    return '<div class="illustration art-symbol" aria-hidden="true"><div class="art-grid"></div><div class="art-piece"><span>' + kind.symbol + '</span></div></div>'
+  }
   const card = (rank: string, suit: string, red = false) =>
     '<span class="playing-card' + (red ? ' red' : '') + '"><b>' + rank + '</b><i>' + suit + '</i></span>'
   const pictures = {

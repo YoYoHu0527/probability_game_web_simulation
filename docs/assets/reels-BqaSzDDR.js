@@ -1,0 +1,1 @@
+function e(e,t,n,r){return e.columns.map(e=>Array.from({length:t},()=>{let t;do{let r=Math.floor(n()*1e4);t=e.find(e=>r>=e.start&&r<=e.end).sym}while(r&&t===r);return t}))}function t(e,t,n=t[0]){let r=1;for(;r<t.length&&(t[r]===n||t[r]===`W`);)r++;return e.pay[n]?.[r]??0}export{t as n,e as t};

@@ -1,0 +1,12 @@
+.instant-sim [hidden] { display: none !important }
+.instant-controls { border: 0; margin: 0 0 16px; padding: 0; min-width: 0 }
+.instant-controls legend { font-weight: 650; padding: 0; margin-bottom: 8px }
+.instant-controls input { width: 145px }
+.instant-tuning { margin-top: 16px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 8px }
+.instant-tuning summary { color: var(--teal); cursor: pointer }
+.instant-tuning p { margin: 8px 0 }
+.instant-tuning button { margin-top: 12px }
+.instant-sim .dt-chart:nth-child(2) { grid-column: auto }
+.instant-sim .dt-chart canvas { height: 220px }
+.instant-sim .dt-chart canvas:focus-visible { outline: 2px solid var(--teal) }
+.instant-sim .dt-table td:nth-child(3) { text-align: left; white-space: normal; min-width: 145px }

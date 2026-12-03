@@ -35,3 +35,6 @@
 .ball i { position:absolute; width:26px; height:25px; background:#38584c; clip-path:polygon(50% 0,100% 35%,80% 100%,20% 100%,0 35%); left:23px; top:22px }
 .ball i:nth-child(2) { left:-10px; top:9px; transform:rotate(-25deg) }.ball i:nth-child(3) { left:53px; top:-4px }.ball i:nth-child(4) { left:45px; top:57px; transform:rotate(28deg) }
 .pitch-line { position:absolute; bottom:8px; left:0; width:153px; height:40px; border:2px solid #fbfff1a6; transform:skew(-44deg) rotate(-9deg); z-index:-2 }
+.art-symbol { --paper: #dce8e4; --ink: #6a9589 }
+.art-symbol .art-piece { display: grid; place-items: center }
+.art-symbol .art-piece span { font: 56px/1 "Segoe UI Emoji", "Apple Color Emoji", sans-serif; transform: rotate(-6deg) }

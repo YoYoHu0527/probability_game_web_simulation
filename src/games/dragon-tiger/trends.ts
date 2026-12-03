@@ -12,7 +12,7 @@ const panels = [
 
 export function mountTrends(host: HTMLElement) {
   host.innerHTML = `<div class="dt-trend-head"><h3>资金走势</h3>
-      <label class="dt-label">观察范围<select data-window>
+      <label class="dt-label">观察范围<select name="trend-window">
         <option value="first">前 200 局</option><option value="recent">最近 1,000 局</option><option value="all">全程</option>
       </select></label></div>
     <p class="dt-note" data-session role="status">运行批量模拟后，可按局查看余额与返还率。</p>

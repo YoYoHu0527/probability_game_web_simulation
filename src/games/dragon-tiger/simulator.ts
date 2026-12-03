@@ -1,4 +1,6 @@
 import './simulator.css'
+import { defaults, rankCount } from './config'
+import { bindGameSettings, restoreGameDefaults } from '../../preferences'
 import { BalanceHistory } from './history'
 import { mountTrends } from './trends'
 import { multiplier, names, outcomes, playRound, probability,
@@ -22,24 +24,25 @@ function theoryRows(scenario: Scenario | null) {
   </tr>`).join('')
 }
 
-export function mount(container: HTMLElement) {
+export function mount(container: HTMLElement, gameId: string) {
   container.innerHTML = `<div class="dt-sim">
     <section class="dt-panel dt-tuning"><h3>全场 RTP 调控</h3>
       <div class="dt-inputs">
-        <label class="dt-label">开奖规则<select name="mode"><option value="target">按目标 RTP 调概率</option><option value="server">服务端原规则</option></select></label>
-        <label class="dt-label">目标全场 RTP（%）<input name="target" type="number" value="95" min="0" step="any" required></label>
-        ${outcomes.map(id => `<label class="dt-label">${names[id]} · 全场每局投注额<input name="field-${id}" type="number" min="0" max="${maxStake}" step="1" required value="${id === 2 ? 1000 : 4500}"></label>`).join('')}
+        <label class="dt-label">开奖规则<select name="mode"><option value="target"${defaults.mode === 'target' ? ' selected' : ''}>按目标 RTP 调概率</option><option value="server"${defaults.mode === 'server' ? ' selected' : ''}>固定重抽率</option></select></label>
+        <label class="dt-label">目标全场 RTP（%）<input name="target" type="number" value="${defaults.targetRtpPercent}" min="0" step="any" required></label>
+        ${outcomes.map(id => `<label class="dt-label">${names[id]} · 全场每局投注额<input name="field-${id}" type="number" min="0" max="${maxStake}" step="1" required value="${defaults.fieldStakes[id]}"></label>`).join('')}
       </div>
+      <div class="dt-actions"><button type="button" class="action dt-secondary" data-reset-settings>恢复全部默认参数</button></div>
       <p class="dt-message" data-allocation></p>
       <p class="dt-message" data-calibration role="status"></p>
     </section>
     <div class="dt-panel dt-settings">
-      <p class="dt-note">龙、虎独立抽取 A 至 K，A 为 1，K 为 13。首抽同点时按当前重抽率重抽双方各一张，最多一次。</p>
+      <p class="dt-note">龙、虎各自从 1 至 ${rankCount} 等概率抽取一个点数。首抽同点时按当前重抽率重抽双方各一张，最多一次。</p>
       <label class="dt-label">单项模拟投注<select name="outcome">
-        ${outcomes.map(id => `<option value="${id}">${names[id]} · ${multiplier[id]} 倍</option>`).join('')}
+        ${outcomes.map(id => `<option value="${id}"${id === defaults.outcome ? ' selected' : ''}>${names[id]} · ${multiplier[id]} 倍</option>`).join('')}
       </select></label>
       <label class="dt-label">单项每局金币<select name="stake">
-        ${[100, 500, 1000, 5000].map(n => `<option value="${n}">${integer.format(n)}</option>`).join('')}
+        ${defaults.stakeOptions.map(n => `<option value="${n}">${integer.format(n)}</option>`).join('')}
       </select></label>
     </div>
     <div class="dt-columns">
@@ -51,11 +54,11 @@ export function mount(container: HTMLElement) {
       <section class="dt-panel"><h3>批量模拟</h3>
         <form data-batch><div class="dt-inputs">
           <label class="dt-label">模拟局数<select name="rounds">
-            <option value="10000">1 万局</option><option value="100000" selected>10 万局</option><option value="1000000">100 万局</option>
+            ${defaults.roundOptions.map(n => `<option value="${n}"${n === defaults.rounds ? ' selected' : ''}>${n % 10000 === 0 ? n / 10000 + ' 万' : integer.format(n)}局</option>`).join('')}
           </select></label>
-          <label class="dt-label">随机种子<input name="seed" type="number" min="0" max="4294967295" step="1" value="2026" required></label>
-          <label class="dt-label">玩家起始余额<input type="number" name="player-start" min="0" max="1000000000000" step="1" value="100000" required></label>
-          <label class="dt-label">系统起始余额<input type="number" name="system-start" min="0" max="1000000000000" step="1" value="1000000" required></label>
+          <label class="dt-label">随机种子<input name="seed" type="number" min="0" max="4294967295" step="1" value="${defaults.seed}" required></label>
+          <label class="dt-label">玩家起始余额<input type="number" name="player-start" min="0" max="1000000000000" step="1" value="${defaults.playerBalance}" required></label>
+          <label class="dt-label">系统起始余额<input type="number" name="system-start" min="0" max="1000000000000" step="1" value="${defaults.systemBalance}" required></label>
         </div><div class="dt-actions"><button class="action" data-run>运行批量模拟</button>
           <button class="action dt-secondary" type="button" data-stop disabled>停止</button>
         </div></form>
@@ -152,7 +155,7 @@ export function mount(container: HTMLElement) {
     if (result.ok || result.reason !== 'stakes') {
       const total = stakes[1] + stakes[2] + stakes[3]
       allocation.textContent = outcomes.map(id => `${names[id]}占 ${percent.format(stakes[id] / total)}`).join(' · ')
-        + `。按此分布，服务端原规则的全场理论 RTP 为 ${percent.format(fieldPayout(stakes, probability) / total)}。`
+        + `。按此分布，固定重抽率的全场理论 RTP 为 ${percent.format(fieldPayout(stakes, probability) / total)}。`
     }
     const info = get('[data-calibration]')
     info.classList.toggle('dt-invalid', !result.ok)
@@ -169,6 +172,11 @@ export function mount(container: HTMLElement) {
     for (const cell of container.querySelectorAll<HTMLElement>('dd, [data-dragon], [data-tiger]')) cell.textContent = '—'
     get('[data-round]').textContent = '发牌后查看首抽、重抽和本局派彩。'
     report.textContent = '相同种子和设置可复现同一批结果。'
+  }
+  const unbindSettings = bindGameSettings(container, gameId)
+  get('[data-reset-settings]').onclick = () => {
+    restoreGameDefaults(container, gameId)
+    updateRules()
   }
   mode.onchange = updateRules
   for (const input of [target, ...fieldInputs]) input.oninput = updateRules
@@ -212,5 +220,9 @@ export function mount(container: HTMLElement) {
       active.postMessage(request)
     } catch { fail() }
   }
-  return () => { endRun(); trends.dispose() }
+  return () => {
+    unbindSettings()
+    endRun()
+    trends.dispose()
+  }
 }
