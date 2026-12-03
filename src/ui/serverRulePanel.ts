@@ -1,3 +1,4 @@
+import { moneyTitle } from './money'
 import { serverRevision, type RuleTable, type ServerRule } from '../games/serverRules'
 
 function row(label: string, value: string) {
@@ -14,7 +15,7 @@ function parameterTable(table: RuleTable) {
     '</tbody></table></div></details>'
 }
 
-const formatGears = (values: number[]) => values.map(n => n.toLocaleString('zh-CN')).join('、')
+const formatGears = (values: number[]) => values.map(moneyTitle).join('、')
 
 export function serverRulePanel(rule: ServerRule, source: string) {
   const files = [source, ...(rule.relatedFiles ?? []).map(path => 'chatbar_game/' + path)]

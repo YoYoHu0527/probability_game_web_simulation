@@ -1,3 +1,5 @@
+import { money } from '../../ui/money'
+
 export type Currency = 'flower' | 'gold'
 export type Random = () => number
 
@@ -23,9 +25,17 @@ export interface FishGear {
   misses: number[]
 }
 
-export interface Player {
+export interface Player<S extends Settlement = Settlement> {
   balance: number
   history: number[]
+  settlements: RecordedBet<S>[]
+  average: number[]
+  targetBalance?: number[]
+  peak: number
+  minimum: number
+  maxDrawdown: number
+  betsPlaced: number
+  payoutsReceived: number
   bet: number
   paid: number
   free?: FreeSpins
@@ -52,6 +62,7 @@ export interface Wallet {
 
 export interface Settlement {
   cost: number
+  targetPayout?: number
   payout: number
   fee: number
   event: string
@@ -68,10 +79,17 @@ export function getPool(wallet: Wallet, stake: number, fishing: boolean) {
   return pool
 }
 
-export interface InstantRules {
-  wager?: (controls: Controls) => number
-  validate?: (wallet: Wallet, controls: Controls) => string | undefined
-  settle: (wallet: Wallet, player: Player, controls: Controls, random: Random) => Settlement | string
+export type RecordedBet<S extends Settlement> = S & {
+  round: number
+  player: number
+  balance: number
+  system: number
 }
 
-export const minimumBalanceMessage = (amount: number) => '系统余额达到停玩门槛 ' + amount.toLocaleString('zh-CN')
+export interface InstantRules<S extends Settlement = Settlement> {
+  wager?: (controls: Controls) => number
+  validate?: (wallet: Wallet, controls: Controls) => string | undefined
+  settle: (wallet: Wallet, player: Player, controls: Controls, random: Random) => S | string
+}
+
+export const minimumBalanceMessage = (amount: number) => '系统余额达到停玩门槛 ' + money(amount)

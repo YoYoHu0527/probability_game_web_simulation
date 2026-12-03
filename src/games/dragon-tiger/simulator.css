@@ -1,4 +1,16 @@
-.dt-sim { display: grid; gap: 16px; font-variant-numeric: tabular-nums }
+.dt-sim {
+  --stat-ink: #283a4b; --stat-wash: #f5f7f9;
+  --player-ink: #147255; --system-ink: #086972; --rtp-ink: #674197;
+  --curve-mean: #6285c8; --curve-reference: #647580;
+  display: grid; gap: 16px; font-variant-numeric: tabular-nums
+}
+.stat-player { --stat-ink: var(--player-ink); --stat-wash: #eef7f2 }
+.stat-system { --stat-ink: var(--system-ink); --stat-wash: #eef7f7 }
+.stat-rtp { --stat-ink: var(--rtp-ink); --stat-wash: #f6f2fc }
+.stat-gain { --stat-ink: #176944; --stat-wash: #edf7f0 }
+.stat-loss { --stat-ink: #ae343d; --stat-wash: #fff1f1 }
+.stat-caution, .stat-pool { --stat-ink: #8b531a; --stat-wash: #fcf5e9 }
+.dt-sim .stat-value { color: var(--stat-ink); font-weight: 750 }
 .dt-panel { padding: clamp(16px, 2.2vw, 26px); border: 1px solid var(--line); border-radius: 14px; background: #fff; min-width: 0 }
 .dt-panel h3 { font-size: 1.14rem; margin: 0 0 12px }
 .dt-note, .dt-message { font-size: .92rem; line-height: 1.65; color: var(--muted) }
@@ -8,6 +20,9 @@
 .dt-label { display: grid; gap: 5px; font-size: .88rem; color: var(--muted) }
 .dt-label select, .dt-label input { font: inherit; min-height: 38px; min-width: 100px; max-width: 100%; border-radius: 6px; border: 1px solid #bccdc7; padding: 5px 9px; color: #1b2c32; background: white }
 .dt-label input { width: 130px }
+.dt-sim .dt-label input[data-money] { width: 20ch; font-weight: 650; font-variant-numeric: tabular-nums }
+.dt-label :is([name="balance"],[name="player-start"]) { color: var(--player-ink) }
+.dt-label :is([name="system"],[name="system-start"]) { color: var(--system-ink) }
 .dt-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px }
 .dt-hand { display: flex; justify-content: center; gap: 28px; padding: 16px 0; margin: 4px 0 12px; border-radius: 8px; background: #eaf3ef }
 .dt-hand span { display: grid; place-items: center; gap: 4px; font-size: .83rem; color: #445d54 }
@@ -39,11 +54,53 @@
 .dt-trend-grid[hidden] { display: none }
 .dt-chart { margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #fcfefd; min-width: 0 }
 .dt-chart:last-child { grid-column: 1/-1 }
+.dt-chart figcaption strong, .dt-chart .dt-legend span:first-child { color: var(--stat-ink) }
 .dt-chart figcaption { display: flex; gap: 8px; align-items: baseline }
 .dt-chart small, .dt-legend, .dt-readout { font-size: .8rem; color: var(--muted) }
 .dt-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px }
-.dt-legend span::before { content: ''; display: inline-block; width: 16px; margin-right: 5px; vertical-align: middle; border-top: 2px solid var(--series) }
-.dt-legend span:last-child::before { border-top: 2px dashed #788682 }
+.dt-legend span::before { content: ''; display: inline-block; width: 16px; margin-right: 5px; vertical-align: middle; border-top: 2px solid var(--stat-ink) }
+.dt-legend span:last-child::before { border-top: 2px dashed var(--curve-reference) }
 .dt-chart canvas { display: block; width: 100%; height: 186px; cursor: crosshair }
 .dt-readout { margin: 4px 0 0; min-height: 1.5em }
 @media(max-width:760px) { .dt-trend-grid { grid-template-columns: 1fr } }
+
+.dt-label input[data-no-stepper] { appearance: textfield; -moz-appearance: textfield }
+.dt-label input[data-no-stepper]::-webkit-inner-spin-button,
+.dt-label input[data-no-stepper]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
+.dt-label input:read-only { background: #eef3f0; color: #53665e }
+.dt-legend .dt-mean::before { border-color: var(--curve-mean) }
+.dt-plot { position: relative }
+.dt-cursor { position: absolute; top: 29px; border-left: 1px dashed #668779; pointer-events: none }
+.dt-cursor i { position: absolute; left: -1px; width: 10px; height: 10px; transform: translate(-50%, -50%); border: 2px solid white; border-radius: 50%; background: var(--stat-ink); box-shadow: 0 0 0 1px var(--stat-ink) }
+.dt-tooltip { position: absolute; z-index: 1; top: 18px; max-width: min(360px,100%); padding: 12px 15px; border: 1px solid #c7d6cb; border-radius: 9px; background: rgba(255,255,252,.98); box-shadow: 0 5px 22px #16382b16; color: #274339; font-size: .84rem; line-height: 1.65; pointer-events: none; overflow-wrap: anywhere }
+.dt-tooltip strong { display: block; margin-bottom: 5px; color: var(--stat-ink); font-size: .94rem }
+.dt-tooltip[hidden], .dt-cursor[hidden], .dt-cursor i[hidden] { display: none }
+@media(max-width:600px) {
+  .dt-chart.stat-player canvas { height: clamp(285px, 45svh, 410px) }
+  .dt-tooltip { position: static; max-width: 100%; margin-top: 5px; box-shadow: none }
+}
+.dt-sim .balance-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(235px,100%),1fr)); gap: 10px; margin: 12px 0 }
+.dt-sim .balance-cards[hidden] { display: none }
+.balance-cards > div {
+  min-width: 0; padding: 13px 15px; background: var(--stat-wash);
+  border: 1px solid var(--line); border-radius: 10px
+}
+.balance-cards dt { font-weight: 600 }
+.balance-cards > div .stat-value { font-size: clamp(1.18rem, 1.5vw, 1.48rem); line-height: 1.3; margin: 6px 0 }
+.balance-cards dd { font-size: 1.2rem; overflow-wrap: anywhere }
+.dt-summary dd.balance-note { font-weight: 400; font-size: .8rem; color: var(--muted) }
+.dt-chart:first-child { grid-column: 1/-1 }
+.dt-chart.stat-player {
+  --curve-reference: #c67a18;
+  background: #fffefa;
+}
+.dt-chart.stat-player canvas { height: clamp(350px, 52vh, 620px) }
+.dt-chart.stat-player figcaption { flex-wrap: wrap; justify-content: space-between; align-items: center }
+.dt-chart.stat-player figcaption strong { font-size: 1.14rem }
+.dt-chart figcaption .dt-label { display: flex; align-items: center; gap: 8px }
+.dt-chart .dt-last { margin: 4px 0 10px }
+.dt-chart .dt-legend { margin-bottom: 9px }
+.dt-chart.stat-player .dt-legend span:first-child::before { border-top-width: 3px }
+.dt-chart .dt-chart-metrics { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit,minmax(min(190px,100%),1fr)) }
+.dt-chart-metrics dd { overflow-wrap: anywhere }
+.dt-chart:nth-child(3) { grid-column: auto }

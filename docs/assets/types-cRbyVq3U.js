@@ -1,0 +1,1 @@
+import{i as e}from"./index-jb84A3N1.js";function t(e,t,n){let r=e.pools.get(t);if(!r){let i=n?t*e.poolStart:e.jackpotStart;r={balance:i,baseline:t*e.poolBase,rounds:0,bet:0,paid:0,history:[i]},e.pools.set(t,r)}return r}var n=t=>`系统余额达到停玩门槛 `+e(t);export{n,t};

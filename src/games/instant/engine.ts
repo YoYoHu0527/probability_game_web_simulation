@@ -1,5 +1,6 @@
+import { nextBalanceMean } from '../../ui/balanceStats'
 import { seededRandom } from '../random'
-import type { Controls, Currency, InstantRules, Player, Random, Settlement, Wallet } from './types'
+import type { Controls, Currency, InstantRules, Player, Random, RecordedBet, Settlement, Wallet } from './types'
 
 export interface Start {
   currency: Currency
@@ -13,25 +14,27 @@ export interface Start {
 }
 
 export const maxSettlements = 100000
-export class Session {
+export class Session<S extends Settlement = Settlement> {
   wallet: Wallet
-  players: Player[]
+  players: Player<S>[]
   systemHistory: number[]
   bet = 0
   paid = 0
+  targetPayout = 0
   fees = 0
   free = 0
   withPayout = 0
-  recent: (Settlement & { round: number; player: number; balance: number; system: number })[] = []
+  recent: RecordedBet<S>[] = []
   private next = 0
   private random: Random
 
-  constructor(readonly rules: InstantRules, readonly start: Start) {
+  constructor(readonly rules: InstantRules<S>, readonly start: Start) {
     this.wallet = { ...start, pools: new Map() }
     this.systemHistory = [start.system]
     this.random = seededRandom(start.seed)
     this.players = Array.from({ length: start.players }, () => ({
-      balance: start.balance, history: [start.balance], bet: 0, paid: 0, gears: new Map()
+      balance: start.balance, history: [start.balance], settlements: [], average: [start.balance], peak: start.balance,
+      minimum: start.balance, maxDrawdown: 0, betsPlaced: 0, payoutsReceived: 0, bet: 0, paid: 0, gears: new Map()
     }))
   }
 
@@ -54,6 +57,18 @@ export class Session {
       player.paid += payout
       player.balance += payout - cost
       player.history.push(player.balance)
+      const round = player.history.length - 1
+      player.average.push(nextBalanceMean(player.history, round, player.average[round - 1]))
+      player.peak = Math.max(player.peak, player.balance)
+      player.minimum = Math.min(player.minimum, player.balance)
+      player.maxDrawdown = Math.max(player.maxDrawdown, player.peak - player.balance)
+      if (cost > 0) player.betsPlaced++
+      if (payout > 0) player.payoutsReceived++
+      if (result.targetPayout !== undefined) {
+        this.targetPayout += result.targetPayout
+        const target = player.targetBalance ??= [this.start.balance]
+        target.push(target[round - 1] + result.targetPayout - cost)
+      }
       this.bet += cost
       this.paid += payout
       this.fees += fee
@@ -61,7 +76,9 @@ export class Session {
       if (result.free) this.free++
       this.wallet.system += cost - payout - fee
       this.systemHistory.push(this.wallet.system)
-      this.recent.unshift({ ...result, round: this.rounds, player: index + 1, balance: player.balance, system: this.wallet.system })
+      const record = { ...result, round: this.rounds, player: index + 1, balance: player.balance, system: this.wallet.system }
+      player.settlements.push(record)
+      this.recent.unshift(record)
       if (this.recent.length > 12) this.recent.pop()
       return
     }

@@ -6,7 +6,13 @@
 .instant-tuning summary { color: var(--teal); cursor: pointer }
 .instant-tuning p { margin: 8px 0 }
 .instant-tuning button { margin-top: 12px }
-.instant-sim .dt-chart:nth-child(2) { grid-column: auto }
-.instant-sim .dt-chart canvas { height: 220px }
+.instant-sim .dt-chart:nth-child(2):has(+ [hidden]) { grid-column: 1/-1 }
+.instant-sim .dt-chart:not(:first-child) canvas { height: 220px }
 .instant-sim .dt-chart canvas:focus-visible { outline: 2px solid var(--teal) }
-.instant-sim .dt-table td:nth-child(3) { text-align: left; white-space: normal; min-width: 145px }
+.instant-sim [data-recent] td:nth-child(3) { text-align: left; white-space: normal; min-width: 145px }
+
+.balance-players { max-height: 19rem; overflow: auto; margin-top: 16px; border: 1px solid var(--line); border-radius: 8px }
+.balance-players thead th { position: sticky; top: 0; background: #f2f6f4 }
+.balance-players .is-observed { background: #edf6f1 }
+.balance-players .is-observed th { box-shadow: inset 3px 0 var(--player-ink); color: var(--player-ink) }
+.instant-sim [data-summary] { gap: 12px 22px; padding: 14px 0; border-block: 1px solid var(--line) }

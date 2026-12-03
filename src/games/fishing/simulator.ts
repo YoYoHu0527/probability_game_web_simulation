@@ -1,10 +1,13 @@
 import { createSimulator } from '../instant/simulator'
+import { shotDetails, nextShotMetric } from './chart'
 import { rules } from './rules'
 import { defaults, diamondFish, fishDefaults as f } from './config'
 import { selectField } from '../instant/settings'
 
 export const mount = createSimulator({
   rules,
+  betDetails: shotDetails,
+  nextBetMetric: nextShotMetric,
   defaults,
   tuning: [
     ['rtp', '水池基础 RTP（%）', f.rtp * 100, 0, 100, 0.1],

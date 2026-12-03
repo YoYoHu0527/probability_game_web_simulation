@@ -1,3 +1,6 @@
+import { numericValue, validateMoney } from './ui/money'
+
+const settingsSelector = 'input[type="number"][name], input[data-money][name], select[name]'
 type PreferenceValues = Record<string, unknown>
 
 const storageKey = (scope: string) => 'probability-lab.preferences.v1.' + scope
@@ -20,11 +23,11 @@ export function bindGameSettings(container: HTMLElement, gameId: string) {
   const scope = 'game.' + gameId
   const saved = readPreferences(scope)
   const events = new AbortController()
-  const fields = container.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[type="number"][name], select[name]')
+  const fields = container.querySelectorAll<HTMLInputElement | HTMLSelectElement>(settingsSelector)
   for (const field of fields) {
     const valid = () => field instanceof HTMLSelectElement
       ? field.selectedIndex >= 0
-      : Number.isFinite(field.valueAsNumber) && field.validity.valid
+      : field.hasAttribute('data-money') ? validateMoney(field) : Number.isFinite(field.valueAsNumber) && field.validity.valid
     const value = saved[field.name]
     if (typeof value === 'string') {
       const initial = field.value
@@ -33,7 +36,10 @@ export function bindGameSettings(container: HTMLElement, gameId: string) {
     }
     const event = field instanceof HTMLSelectElement ? 'change' : 'input'
     field.addEventListener(event, () => {
-      if (valid()) savePreferences(scope, { [field.name]: field.value })
+      if (valid()) {
+        const value = field.hasAttribute('data-money') ? String(numericValue(field)) : field.value
+        savePreferences(scope, { [field.name]: value })
+      }
     }, { signal: events.signal })
   }
   return () => events.abort()
@@ -44,7 +50,7 @@ export function bindGameSettings(container: HTMLElement, gameId: string) {
 export function restoreGameDefaults(container: HTMLElement, gameId: string, names?: readonly string[]) {
   const scope = 'game.' + gameId
   const saved = readPreferences(scope)
-  const fields = container.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[type="number"][name], select[name]')
+  const fields = container.querySelectorAll<HTMLInputElement | HTMLSelectElement>(settingsSelector)
   for (const field of fields) {
     if (names && !names.includes(field.name)) continue
     if (field instanceof HTMLSelectElement) {

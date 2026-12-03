@@ -1,1 +1,0 @@
-function e(e,t,n){let r=e.pools.get(t);if(!r){let i=n?t*e.poolStart:e.jackpotStart;r={balance:i,baseline:t*e.poolBase,rounds:0,bet:0,paid:0,history:[i]},e.pools.set(t,r)}return r}var t=e=>`系统余额达到停玩门槛 `+e.toLocaleString(`zh-CN`);export{t as n,e as t};

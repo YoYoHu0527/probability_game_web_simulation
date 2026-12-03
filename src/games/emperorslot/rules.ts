@@ -1,3 +1,4 @@
+import { money } from '../../ui/money'
 import type { InstantRules } from '../instant/types'
 import { drawBoard, linePayout } from '../instant/reels'
 import { emperor } from './config'
@@ -33,7 +34,7 @@ export const rules: InstantRules = {
 
     const details = [previous ? '免费转' : '普通转', result.wins + ' 条中奖线']
     if (freeAward) details.push('获赠 ' + freeAward + ' 转')
-    if (previous) details.push(left ? '待发 ' + pending : '免费奖入账 ' + payout)
+    if (previous) details.push(left ? '待发 ' + money(pending) : '免费奖入账 ' + money(payout))
     return { cost: previous ? 0 : stake, payout, fee: 0, event: details.join(' · '), free: !!previous }
   }
 }

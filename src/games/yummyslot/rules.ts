@@ -1,3 +1,4 @@
+import { money } from '../../ui/money'
 import { getPool, type InstantRules } from '../instant/types'
 import { drawBoard, linePayout } from '../instant/reels'
 import { defaults, yummy } from './config'
@@ -42,9 +43,9 @@ export const rules: InstantRules = {
 
     const details = [previous ? '免费转' : '普通转', result.wins + ' 条中奖线']
     if (result.bonus) details.push('Bonus ×' + defaults.bonusMultiplier)
-    if (jackpotReward) details.push('奖池奖励 ' + jackpotReward)
+    if (jackpotReward) details.push('奖池奖励 ' + money(jackpotReward))
     if (result.free) details.push('获赠 ' + result.free + ' 转')
-    if (previous) details.push(left ? '待发 ' + pending : '免费奖入账 ' + payout)
+    if (previous) details.push(left ? '待发 ' + money(pending) : '免费奖入账 ' + money(payout))
     if (wallet.system <= stake * lines * defaults.lowBalanceBets) details.push('低资金提示（服务端继续结算）')
     return { cost, payout, fee: 0, event: details.join(' · '), free: !!previous }
   }

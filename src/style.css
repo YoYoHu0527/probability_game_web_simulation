@@ -13,7 +13,7 @@ svg { width: 1.15rem; height: 1.15rem; flex-shrink: 0 }
 h1,h2,h3,p,figure { margin: 0 }
 :focus-visible { outline: 3px solid #128474; outline-offset: 4px }
 main:focus { outline: none }
-.wrap { width: min(1220px, calc(100% - clamp(40px, 9vw, 144px))); margin: 0 auto }
+.wrap { width: 100% }
 .site-header { background: white; border-bottom: 1px solid var(--line) }
 .masthead { display: flex; align-items: center; justify-content: space-between; min-height: 74px; gap: 24px }
 .brand { display: inline-flex; align-items: center; gap: 12px }
@@ -97,7 +97,7 @@ main { padding: 28px 0 54px }
   .hero { grid-template-columns: 1.2fr 1fr }.hero-art { min-height: 200px }
 }
 @media(max-width: 650px) {
-  .wrap { width: calc(100% - 32px) }.masthead { min-height: 62px; gap: 12px }
+  .masthead { min-height: 62px; gap: 12px }
   nav { gap: 17px } nav a { font-size: .86rem }.brand { gap: 8px }.brand strong { font-size: 1.01rem }.brand small { font-size: .58rem }
   .brand-icon { transform: scale(.87) rotate(-3deg); margin-left: -3px; margin-right: -3px }
   main { padding-top: 17px }.hero { display: block }.hero-copy { position: relative; z-index: 1; padding: 24px 18px }
