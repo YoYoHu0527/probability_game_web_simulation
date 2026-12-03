@@ -117,6 +117,9 @@ main { padding: 28px 0 54px }
 .rule-steps > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 12px; padding: 9px 0; line-height: 1.7 }
 .rule-steps dt { color: var(--teal); font-weight: 600 }
 .rule-steps dd { margin: 0; overflow-wrap: anywhere }
+.rule-versions { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line) }
+.rule-versions button { border: 1px solid var(--line); border-radius: 7px; padding: 8px 13px; color: var(--muted); background: white }
+.rule-versions [aria-selected="true"] { color: #fff; background: var(--teal); border-color: var(--teal); font-weight: 650 }
 .server-rules details { border-top: 1px solid var(--line) }
 .server-rules summary { cursor: pointer; padding: 12px 0; font-weight: 600 }
 .server-rules details > :last-child:not(summary) { margin-bottom: 14px }

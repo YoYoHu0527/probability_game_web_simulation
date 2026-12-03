@@ -1,10 +1,12 @@
 import { sessionDefaults } from '../instant/defaults'
-import { description } from './description'
 
 // 本游戏的网页试算默认值。投注档位初始沿用服务端，可在此覆盖。
 export const defaults = {
   ...sessionDefaults,
-  stakes: { flower: description.flower, gold: description.gold },
+  stakes: {
+    flower: [1000, 5000, 10000, 50000, 100000, 500000, 1000000, 5000000, 10000000, 15000000, 20000000, 25000000],
+    gold: [100, 500, 1000, 5000, 10000, 50000],
+  },
   target: 1, // 0 表示随机恐龙。
   chancePercent: 100, // 相对于恐龙基础命中率。
   minimumBalance: 100_000,

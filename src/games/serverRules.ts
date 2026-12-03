@@ -39,6 +39,7 @@ export interface ServerRule {
   draw: string
   payout: string
   guard?: string
+  simulation?: string
   timing?: string
   limit?: string
   flower: number[]

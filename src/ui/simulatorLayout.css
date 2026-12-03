@@ -1,0 +1,65 @@
+.dt-sim.sim-layout {
+  grid-template-columns: clamp(300px, 26vw, 410px) minmax(0, 1fr);
+  align-items: start;
+}
+.sim-settings {
+  position: sticky;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(100dvh - 20px);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.sim-settings-heading, .sim-settings-toggle {
+  margin: 0;
+  padding: 14px 18px;
+  font-size: 1.08rem;
+  color: #21423b;
+}
+.sim-settings-toggle { display: none }
+.sim-settings-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 18px 18px;
+  border-top: 1px solid var(--line);
+  scrollbar-gutter: stable;
+}
+.sim-settings-body > section + section, .sim-settings-body > details {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.sim-settings-body > .instant-controls { margin-top: 14px }
+.sim-settings-body > details > summary { cursor: pointer; font-weight: 650; color: var(--teal) }
+.sim-settings-body > details[open] > summary { margin-bottom: 12px }
+.sim-settings-body .dt-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.sim-settings-body .dt-label { min-width: 0 }
+.dt-sim .sim-settings-body .dt-label :is(input, select) { width: 100%; min-width: 0 }
+.sim-settings-body .dt-actions { gap: 7px }
+.sim-settings-body > .dt-actions:first-child, .sim-settings-body > section > h4:first-child { margin-top: 0 }
+.sim-results { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; min-width: 0 }
+
+@media (max-width: 959px) {
+  .dt-sim.sim-layout { display: block }
+  .sim-settings { z-index: 3; top: 0; max-height: 50dvh; margin-bottom: 10px }
+  .sim-settings-heading { display: none }
+  .sim-settings-toggle {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    width: 100%;
+    background: white;
+    border: 0;
+    border-radius: inherit;
+    text-align: start;
+    font-weight: 700;
+  }
+  .sim-settings-toggle::after { content: ''; width: 8px; height: 8px; border: solid var(--teal); border-width: 0 2px 2px 0; transform: rotate(45deg) }
+  .sim-settings-toggle[aria-expanded="true"]::after { transform: rotate(225deg) }
+  .sim-settings-toggle[aria-expanded="false"] + .sim-settings-body { display: none }
+}

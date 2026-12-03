@@ -1,4 +1,4 @@
-import type { RoomRuleId } from './serverRules'
+import type { RoomRuleId, ServerRule } from './serverRules'
 
 export const categories = {
 	card: '棋牌',
@@ -22,9 +22,23 @@ export const roomPlayTypes = {
 export type RoomPlayType = keyof typeof roomPlayTypes
 export type ScreenMode = keyof typeof screenModes
 export type Category = keyof typeof categories
-export type SimulatorModule = {
-	mount: (container: HTMLElement, gameId: string) => void | (() => void)
+export interface SimulatorSession {
+  dispose(): void
+  pause?(): void
 }
+
+type MountSimulator = (container: HTMLElement, preferencesId: string) => SimulatorSession
+export interface RuleVersion {
+  id: string
+  label: string
+  description: ServerRule
+  source: string
+  revision?: string
+  preferencesId?: string
+  mount: MountSimulator
+}
+
+export type SimulatorModule = { mount: MountSimulator } | { versions: readonly [RuleVersion, ...RuleVersion[]] }
 
 export type Game = {
 	id: string

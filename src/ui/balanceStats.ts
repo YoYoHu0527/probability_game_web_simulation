@@ -1,3 +1,12 @@
+import { money } from './money'
+
+export const wagerWarning = '<p class="wager-warning stat-caution" data-wager-warning hidden></p>'
+
+export function showWagerWarning(note: HTMLElement, stake: number, shortfall: number, unit: string) {
+  note.hidden = shortfall <= 0
+  note.textContent = note.hidden ? '' : '本档余额不足 · 下一注需 ' + money(stake) + ' ' + unit + '，还差 ' + money(shortfall) + ' ' + unit
+}
+
 // Index zero is the opening balance. Average only settled observations.
 export function nextBalanceMean(history: ArrayLike<number>, i: number, lastMean: number) {
   if (i <= 100) return lastMean + (history[i] - lastMean) / i

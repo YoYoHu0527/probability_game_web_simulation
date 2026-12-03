@@ -4,6 +4,7 @@ import { categories, games, roomPlayTypes, screenModes, type RoomPlayType, type 
 import { art } from './art'
 import { icon } from './icons'
 import { serverRules } from './games/serverRules'
+import { mountRuleVersions } from './ui/ruleVersions'
 import { serverRulePanel } from './ui/serverRulePanel'
 import { readPreferences, savePreferences } from './preferences'
 import { drawDistribution } from './distribution'
@@ -132,7 +133,9 @@ function showDetails(game: Game) {
   game.load().then(module => {
     if (generation !== token) return
     container.replaceChildren()
-    cleanup = module.mount(container, game.id) || undefined
+    cleanup = 'versions' in module
+      ? mountRuleVersions(main.querySelector<HTMLElement>('.server-rules')!, container, game.id, module.versions)
+      : module.mount(container, game.id).dispose
   }).catch(() => {
     if (generation === token) container.innerHTML = '<p>模拟模块载入失败。</p><button class="action" data-retry>重新载入</button>'
   })

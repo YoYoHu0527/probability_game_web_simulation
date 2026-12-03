@@ -1,6 +1,6 @@
 import { createTrendChart, type TrendSeries } from '../../ui/trendChart'
 import { money, moneyTick, signedMoney, moneyTitle } from '../../ui/money'
-import { metricList, percentRatio, profitTone, type Metric } from '../../ui/balanceStats'
+import { metricList, percentRatio, profitTone, showWagerWarning, wagerWarning, type Metric } from '../../ui/balanceStats'
 import { multiplier, names, type Outcome } from './rules'
 import type { BalanceHistory } from './history'
 
@@ -18,14 +18,16 @@ export function mountTrends(host: HTMLElement) {
         <option value="first">前 200 局</option><option value="recent">最近 1,000 局</option><option value="all">全程</option>
       </select></label></div>
     <p class="dt-note" data-session role="status">运行批量模拟后，可按局查看余额与返还率。</p>
-    <dl class="dt-summary balance-cards" data-player-stats hidden></dl>
     <div class="dt-trend-grid" hidden>${panels.map(p => `<figure class="dt-chart stat-${p.key}">
       <figcaption><strong>${p.name}</strong><small>${p.unit}</small></figcaption>
+      ${p.key === 'player' ? wagerWarning : ''}
       <div class="dt-legend"><span>${p.name}</span>${p.key === 'player' ? '<span class="dt-mean">近 100 注均值</span>' : ''}<span>${p.reference}</span></div>
       <div class="dt-plot"><canvas tabindex="0" role="img" aria-label="${p.name}曲线，左右方向键查看逐局数值"></canvas><span class="dt-cursor" aria-hidden="true" hidden></span></div>
       <p class="dt-readout"></p></figure>`).join('')}</div>
+    <dl class="dt-summary balance-cards" data-player-stats hidden></dl>
     <p class="dt-message" data-sequences></p><p class="dt-note" data-player-reference hidden>玩家图的参考线按实际累计投注额和该项理论返还率推算，可能低于零。实测余额不足一注时，玩家停投。</p>`
   const grid = host.querySelector<HTMLElement>('.dt-trend-grid')!
+  const warning = grid.querySelector<HTMLElement>('[data-wager-warning]')!
   const range = host.querySelector<HTMLSelectElement>('select')!
   const summary = host.querySelector<HTMLElement>('[data-session]')!
   const stats = host.querySelector<HTMLElement>('[data-player-stats]')!
@@ -68,12 +70,14 @@ export function mountTrends(host: HTMLElement) {
       { valueLabel: '实测 RTP', xLabel: '全场累计开奖局数', yLabel: '累计 RTP / %', value: i => h.fieldRtp(i), referenceLabel: panels[2].reference, reference: () => h.field.expected, format: pct },
     ]
     charts.forEach((chart, i) => chart.show({ history: h, from, to, series: series[i] }))
-    const stopped = h.player[h.completed] < h.bet.stake ? '，余额不足以下一注，已停投' : ''
+    const shortfall = Math.max(0, h.bet.stake - h.player[h.completed])
+    showWagerWarning(warning, h.bet.stake, shortfall, '金币')
+    const stopped = shortfall > 0 ? '，余额不足以下一注，已停投' : ''
     summary.textContent = `当前显示第 ${count(from)}～${count(to)} 局。全场已开奖 ${count(h.completed)} 局，种子 ${h.bet.seed}。样本玩家每局押${names[h.bet.outcome]} ${money(h.bet.stake)}，已投 ${count(h.played)} 局${stopped}。`
     const net = h.player[h.completed] - h.player[0]
     const stakeTotal = h.played * h.bet.stake
     const rows: Metric[] = [
-      ['样本玩家余额', moneyTitle(h.player[h.completed]), 'player', '起始 ' + money(h.player[0])],
+      ['样本玩家余额', moneyTitle(h.player[h.completed]), shortfall ? 'caution' : 'player', '起始 ' + money(h.player[0])],
       ['已投注次数', count(h.played), 'neutral', '命中 ' + count(h.wins) + ' 次'],
       ['玩家净收益', signedMoney(net), profitTone(net), '余额变化 ' + percentRatio(net, h.player[0])],
       ['玩家实际 RTP', percentRatio(stakeTotal + net, stakeTotal), stakeTotal ? 'rtp' : 'neutral', '派彩 ' + money(stakeTotal + net) + ' / 投注 ' + money(stakeTotal)],

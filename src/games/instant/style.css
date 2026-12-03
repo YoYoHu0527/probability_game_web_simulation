@@ -16,3 +16,10 @@
 .balance-players .is-observed { background: #edf6f1 }
 .balance-players .is-observed th { box-shadow: inset 3px 0 var(--player-ink); color: var(--player-ink) }
 .instant-sim [data-summary] { gap: 12px 22px; padding: 14px 0; border-block: 1px solid var(--line) }
+
+.settlement-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 14px; color: var(--muted); font-size: .9rem }
+.settlement-pages .dt-label { display: flex; align-items: center; gap: 6px }
+.settlement-pages .dt-label input { width: 8ch; min-width: 0 }
+
+.settlement-scroll { max-height: min(58vh,42rem); overflow: auto }
+.settlement-scroll thead th { position: sticky; top: 0; background: #f2f6f4 }

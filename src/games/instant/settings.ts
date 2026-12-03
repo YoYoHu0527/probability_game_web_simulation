@@ -1,6 +1,7 @@
 import { money } from '../../ui/money'
 
-export const format = (n: number) => n.toLocaleString('zh-CN', { maximumFractionDigits: 2 })
+const numberFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
+export const format = (n: number) => numberFormat.format(n)
 export function numberField(name: string, label: string, value: number, min: number, max: number, step = 1, monetary = false) {
   const attributes = monetary ? 'type="text" inputmode="numeric" data-money'
     : 'type="number"' + (max >= 10000 ? ' data-no-stepper' : '')
